@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<meta name="description" content="OMNI QUANTUM — multilingual AI assistant with live camera, voice input, spoken output, and live Gemini API">
+<title>OMNI QUANTUM — Intelligence Without Language Barriers</title>
+<style>
+:root {
+  --bg: #050b14;
+  --navy: #0b1730;
+  --cyan: #00d9ff;
+  --blue: #287bff;
+  --white: #edf7ff;
+  --muted: #9eb4cc;
+  --glass: rgba(9, 25, 48, 0.78);
+  --line: rgba(0, 217, 255, 0.25);
+  --green: #24e6ad;
+  --red: #ff6b81;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 25%, #0b2850 0%, #07162b 38%, var(--bg) 78%);
+  color: var(--white);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+#neural-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.65;
+}
+header {
+  height: 74px;
+  padding: 0 clamp(16px, 4vw, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: rgba(3, 10, 21, 0.82);
+  backdrop-filter: blur(18px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: clamp(16px, 2vw, 22px);
+  white-space: nowrap;
+}
+.mark {
+  display: inline-grid;
+  place-items: center;
+  padding-right: 12px;
+  border-right: 1px solid #31506d;
+}
+.brand span:last-child { color: var(--cyan); }
+nav {
+  display: flex;
+  gap: clamp(12px, 2.2vw, 30px);
+  align-items: center;
+}
+nav a, nav button.nav-btn {
+  color: #b8c9dc;
+  text-decoration: none;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.2s;
+  padding: 0;
+}
+nav a:hover, nav a.active, nav button.nav-btn:hover { color: var(--cyan); }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.status {
+  border: 1px solid rgba(36, 230, 173, 0.45);
+  border-radius: 30px;
+  padding: 8px 14px;
+  color: #c9fff0;
+  font-size: 13px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+.menu {
+  display: none;
+  background: none;
+  border: 1px solid var(--line);
+  color: white;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 19px;
+  cursor: pointer;
+}
+main {
+  width: min(1120px, 92%);
+  margin: 0 auto;
+  text-align: center;
+  padding: 18px 0 32px;
+}
+.orb-wrap {
+  height: 260px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.orb-ring {
+  position: absolute;
+  width: 224px;
+  height: 224px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 217, 255, 0.35);
+  animation: spin 18s linear infinite;
+  pointer-events: none;
+}
+.orb-ring::before {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #8dfaff;
+  box-shadow: 0 0 14px var(--cyan);
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.orb-ring.two {
+  width: 248px;
+  height: 248px;
+  border-color: rgba(40, 123, 255, 0.35);
+  animation-duration: 28s;
+  animation-direction: reverse;
+}
+.orb {
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid rgba(0, 217, 255, 0.75);
+  background: radial-gradient(circle at 35% 30%, #a4faff 0%, #168bff 18%, #092b65 52%, #041326 80%);
+  box-shadow: 0 0 28px rgba(0, 217, 255, 0.45), 0 0 70px rgba(40, 123, 255, 0.3), inset 0 0 28px rgba(93, 234, 255, 0.45);
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+.orb.listening {
+  box-shadow: 0 0 42px rgba(0, 217, 255, 0.9), 0 0 90px rgba(0, 217, 255, 0.45);
+  transform: scale(1.03);
+}
+.orb.speaking {
+  box-shadow: 0 0 42px rgba(36, 230, 173, 0.85), 0 0 90px rgba(40, 123, 255, 0.5);
+}
+#cameraFeed {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: none;
+}
+#cameraFeed.active { display: block; }
+.orb-icon {
+  font-size: 64px;
+  filter: drop-shadow(0 0 14px var(--cyan));
+  user-select: none;
+}
+.orb-icon.hidden { display: none; }
+.orb-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.pill-btn {
+  border: 1px solid var(--line);
+  background: rgba(8, 25, 49, 0.8);
+  color: var(--white);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.2s;
+  font-family: inherit;
+}
+.pill-btn:hover, .pill-btn.active {
+  border-color: var(--cyan);
+  background: rgba(0, 217, 255, 0.14);
+  color: var(--cyan);
+}
+select.pill-btn {
+  outline: none;
+  padding-right: 12px;
+}
+select.pill-btn option {
+  background: #07162b;
+  color: var(--white);
+}
+h1 {
+  font-size: clamp(28px, 4.8vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+h1 span {
+  color: var(--cyan);
+  text-shadow: 0 0 22px rgba(0, 217, 255, 0.35);
+}
+.subtitle {
+  color: #c5d4e6;
+  font-size: clamp(15px, 1.9vw, 19px);
+  margin: 0 0 22px;
+}
+#messages {
+  max-width: 900px;
+  margin: 0 auto 14px;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.message {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--glass);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.message.user {
+  margin-left: auto;
+  background: #0c2c4d;
+  border-color: rgba(40, 123, 255, 0.45);
+  max-width: 85%;
+}
+.message.ai { max-width: 90%; }
+.message small {
+  display: block;
+  color: var(--cyan);
+  font-size: 11px;
+  margin-bottom: 4px;
+  letter-spacing: 0.08em;
+}
+.message-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.message-header small {
+  margin-bottom: 0;
+}
+.replay-btn {
+  border: 1px solid var(--line);
+  background: rgba(0, 217, 255, 0.08);
+  color: var(--cyan);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+.replay-btn:hover {
+  background: rgba(0, 217, 255, 0.22);
+  border-color: var(--cyan);
+}
+.chat {
+  max-width: 980px;
+  margin: 0 auto;
+  border: 1px solid #21bfff;
+  border-radius: 24px;
+  background: linear-gradient(120deg, rgba(10, 30, 57, 0.92), rgba(5, 16, 32, 0.94));
+  box-shadow: 0 0 28px rgba(0, 123, 255, 0.16), inset 0 0 20px rgba(0, 191, 255, 0.05);
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.mic, .send {
+  border: 0;
+  cursor: pointer;
+  color: white;
+  flex-shrink: 0;
+}
+.mic {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #09294c;
+  border: 2px solid var(--cyan);
+  font-size: 22px;
+  box-shadow: 0 0 16px rgba(0, 191, 255, 0.35);
+  transition: 0.2s;
+}
+.mic.listening {
+  background: #073c53;
+  box-shadow: 0 0 26px var(--cyan);
+  animation: pulse 1s infinite;
+}
+.chat input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: white;
+  font-size: 16px;
+  padding: 12px;
+}
+.chat input::placeholder { color: #9db2ca; }
+.send {
+  border-radius: 30px;
+  padding: 14px 24px;
+  background: linear-gradient(110deg, #00bfe8, #287bff);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(0, 141, 255, 0.35);
+}
+.send:hover { filter: brightness(1.12); }
+.send:disabled { opacity: 0.6; cursor: wait; }
+.voice {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--cyan);
+  font-size: 13px;
+}
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+}
+.bars i {
+  display: block;
+  width: 3px;
+  height: 6px;
+  border-radius: 5px;
+  background: linear-gradient(#00efff, #287bff);
+  transition: height 0.15s;
+}
+.bars.active i {
+  animation: wave 0.75s ease-in-out infinite alternate;
+}
+.bars.active i:nth-child(3n) { animation-delay: 0.2s; }
+.bars.active i:nth-child(2n) { animation-delay: 0.4s; }
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 16px auto 24px;
+}
+.suggestion {
+  min-height: 62px;
+  border: 1px solid #28558c;
+  border-radius: 15px;
+  background: rgba(8, 25, 49, 0.8);
+  color: #e8f4ff;
+  padding: 12px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+}
+.suggestion:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px rgba(0, 191, 255, 0.22);
+  transform: translateY(-2px);
+}
+.suggestion b {
+  display: block;
+  color: var(--cyan);
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #146aa2;
+  border-radius: 20px;
+  background: rgba(5, 18, 37, 0.84);
+  padding: 16px 8px;
+}
+.feature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px;
+  border-right: 1px solid var(--line);
+  text-align: left;
+}
+.feature:last-child { border: 0; }
+.feature strong { display: block; font-size: 14px; }
+.feature small { color: var(--muted); font-size: 12px; }
+.feature .ico { font-size: 24px; color: var(--cyan); }
+footer {
+  padding: 20px;
+  text-align: center;
+  color: #738ca8;
+  font-size: 12px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 7, 15, 0.78);
+  backdrop-filter: blur(8px);
+  display: none;
+  place-items: center;
+  z-index: 50;
+  padding: 16px;
+}
+.modal-backdrop.open { display: grid; }
+.modal {
+  width: min(480px, 100%);
+  background: #08172e;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  text-align: left;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal h2 { margin: 0 0 6px; font-size: 20px; }
+.modal p { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--cyan);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+.field input[type="password"], .field input[type="text"], .field select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #28558c;
+  background: #050d1c;
+  color: white;
+  font-size: 14px;
+}
+.field.inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.test-result {
+  min-height: 20px;
+  font-size: 13px;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+.test-result.ok { color: var(--green); }
+.test-result.err { color: var(--red); }
+.test-result.info { color: var(--cyan); }
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.modal-actions-right {
+  display: flex;
+  gap: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+@keyframes wave { to { height: 24px; } }
+@media (max-width: 760px) {
+  header { height: 64px; }
+  .menu { display: block; }
+  nav {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    padding: 16px;
+    background: #071326;
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: stretch;
+  }
+  nav.open { display: flex; }
+  nav a, nav button.nav-btn { padding: 9px; text-align: left; }
+  .orb-wrap { height: 225px; }
+  .orb { width: 164px; height: 164px; }
+  .orb-ring { width: 192px; height: 192px; }
+  .orb-ring.two { width: 214px; height: 214px; }
+  .suggestions { grid-template-columns: repeat(2, 1fr); }
+  .suggestion:last-child { grid-column: span 2; }
+  .features { grid-template-columns: 1fr; }
+  .feature {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    justify-content: flex-start;
+    padding: 12px 18px;
+  }
+  .feature:last-child { border: 0; }
+  .chat { border-radius: 18px; gap: 6px; padding: 8px; }
+  .mic { width: 46px; height: 46px; font-size: 19px; }
+  .chat input { font-size: 14px; padding: 8px; }
+  .send { padding: 12px 16px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="neural-bg" aria-hidden="true"></canvas>
+
+<header>
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="30" cy="30" r="19" stroke="#00D9FF" stroke-width="4.5"/>
+        <ellipse cx="30" cy="30" rx="26" ry="9" transform="rotate(-28 30 30)" stroke="#287BFF" stroke-width="2" stroke-opacity="0.85"/>
+        <path d="M40 40L54 54" stroke="#00D9FF" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="30" cy="30" r="4" fill="#00D9FF"/>
+        <circle cx="48" cy="18" r="2.8" fill="#8DFAFF"/>
+      </svg>
+    </span>
+    <div>OMNI <span>QUANTUM</span></div>
+  </div>
+  <nav id="nav">
+    <a class="active" href="#home">Home</a>
+    <a href="#features">Features</a>
+    <button type="button" class="nav-btn" id="openSettingsNav">Settings</button>
+    <a href="#about">About</a>
+  </nav>
+  <div class="header-right">
+    <div class="status" id="modeBadge"><i class="dot"></i><span id="modeText">Live AI</span></div>
+    <button class="menu" id="menu" aria-label="Open navigation">☰</button>
+  </div>
+</header>
+
+<main id="home">
+  <div class="orb-wrap">
+    <div class="orb-ring"></div>
+    <div class="orb-ring two"></div>
+    <div class="orb" id="orb">
+      <video id="cameraFeed" autoplay playsinline muted></video>
+      <span class="orb-icon" id="orbIcon">✧</span>
+    </div>
+  </div>
+
+  <div class="orb-actions">
+    <button type="button" class="pill-btn" id="cameraBtn">📷 Camera: Off</button>
+    <button type="button" class="pill-btn active" id="voiceOutBtn">🔊 Voice Output: On</button>
+    <button type="button" class="pill-btn" id="testVoiceBtn" title="Test speaker voice output">🔈 Test Voice</button>
+    <select class="pill-btn" id="langSelect" aria-label="Language selector">
+      <option value="auto">🌐 Auto / Browser Language</option>
+      <option value="en-US">English (US)</option>
+      <option value="hi-IN">हिन्दी (Hindi)</option>
+      <option value="es-ES">Español (Spanish)</option>
+      <option value="fr-FR">Français (French)</option>
+      <option value="de-DE">Deutsch (German)</option>
+      <option value="ja-JP">日本語 (Japanese)</option>
+      <option value="zh-CN">中文 (Chinese)</option>
+      <option value="ar-SA">العربية (Arabic)</option>
+    </select>
+    <button type="button" class="pill-btn" id="settingsBtn">⚙ Settings</button>
+  </div>
+
+  <h1>Intelligence Without <span>Language Barriers.</span></h1>
+  <p class="subtitle">Ask anything. Speak any language. Show your camera. Hear replies aloud.</p>
+
+  <div id="messages"></div>
+
+  <form class="chat" id="chatForm">
+    <button class="mic" id="mic" type="button" aria-label="Start voice input" title="Voice input">🎙</button>
+    <input id="prompt" autocomplete="off" placeholder="Ask me anything in any language..." aria-label="Your message">
+    <button class="send" id="sendBtn" type="submit">➤ &nbsp;Send</button>
+  </form>
+
+  <div class="voice">
+    <div class="bars" id="bars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <span id="voiceStatus">Live AI ready · speak or type in any language</span>
+  </div>
+
+  <div class="suggestions">
+    <button class="suggestion" type="button" data-prompt="What is artificial intelligence?"><b>✦</b>What is AI?</button>
+    <button class="suggestion" type="button" data-prompt="हिंदी में बताओ कि क्वांटम कंप्यूटिंग क्या है?"><b>◎</b>हिंदी में पूछें</button>
+    <button class="suggestion" type="button" data-prompt="Explícame la inteligencia artificial en español."><b>⌘</b>Pregunta en español</button>
+    <button class="suggestion" type="button" data-prompt="Suggest five free AI tools for students."><b>↗</b>5 Free AI Tools</button>
+    <button class="suggestion" type="button" data-prompt="Tell me an interesting technology fact."><b>✧</b>Fun Tech Fact</button>
+  </div>
+
+  <section class="features" id="features">
+    <div class="feature">
+      <span class="ico">◎</span>
+      <div><strong>Multilingual Voice</strong><small>Speak &amp; listen in your language</small></div>
+    </div>
+    <div class="feature">
+      <span class="ico">📷</span>
+      <div><strong>Live Camera Vision</strong><small>Automatic visual context inside the orb</small></div>
+    </div>
+    <div class="feature">
+      <span class="ico">⚡</span>
+      <div><strong>Live Gemini AI</strong><small>Real-time answers with no setup</small></div>
+    </div>
+  </section>
+</main>
+
+<footer id="about">OMNI QUANTUM · Multilingual AI Assistant powered by Gemini</footer>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <h2 id="settingsTitle">Assistant Settings</h2>
+    <p>OMNI QUANTUM connects directly to Gemini out of the box using the built-in runtime API. Optionally customize the model or camera vision setting below.</p>
+    <div class="field">
+      <label for="modelSelect">MODEL</label>
+      <select id="modelSelect">
+        <option value="gemini-3-flash-preview">gemini-3-flash-preview (Live Built-in)</option>
+      </select>
+    </div>
+    <div class="field inline">
+      <label for="sendVisionToggle" style="margin:0;">SEND CAMERA FRAME WITH PROMPT</label>
+      <input type="checkbox" id="sendVisionToggle" checked>
+    </div>
+    <div class="field">
+      <label for="apiKeyInput">OPTIONAL CUSTOM API KEY (LEAVE BLANK FOR BUILT-IN)</label>
+      <input type="password" id="apiKeyInput" placeholder="Leave blank to use built-in Live AI">
+    </div>
+    <div class="test-result" id="testResult" aria-live="polite"></div>
+    <div class="modal-actions">
+      <button type="button" class="pill-btn" id="testApiBtn">⚡ Test Connection</button>
+      <div class="modal-actions-right">
+        <button type="button" class="pill-btn" id="closeSettingsBtn">Cancel</button>
+        <button type="button" class="send" id="saveSettingsBtn" style="padding:10px 18px;">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="captureCanvas" style="display:none;"></canvas>
+
+<script>
+// 1. Subtle animated neural-network canvas background
+(() => {
+  const canvas = document.getElementById('neural-bg');
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, nodes = [];
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    nodes = Array.from({ length: Math.min(48, Math.floor((w * h) / 26000)) }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      a.x += a.vx;
+      a.y += a.vy;
+      if (a.x < 0 || a.x > w) a.vx *= -1;
+      if (a.y < 0 || a.y > h) a.vy *= -1;
+      ctx.fillStyle = 'rgba(0, 217, 255, 0.55)';
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 150) {
+          ctx.strokeStyle = `rgba(40, 123, 255, ${(1 - d / 150) * 0.25})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// 2. State & DOM references
+const form = document.getElementById('chatForm');
+const input = document.getElementById('prompt');
+const sendBtn = document.getElementById('sendBtn');
+const messages = document.getElementById('messages');
+const mic = document.getElementById('mic');
+const voiceStatus = document.getElementById('voiceStatus');
+const bars = document.getElementById('bars');
+const orb = document.getElementById('orb');
+const orbIcon = document.getElementById('orbIcon');
+const cameraFeed = document.getElementById('cameraFeed');
+const cameraBtn = document.getElementById('cameraBtn');
+const voiceOutBtn = document.getElementById('voiceOutBtn');
+const langSelect = document.getElementById('langSelect');
+const captureCanvas = document.getElementById('captureCanvas');
+const settingsModal = document.getElementById('settingsModal');
+const apiKeyInput = document.getElementById('apiKeyInput');
+const modelSelect = document.getElementById('modelSelect');
+const sendVisionToggle = document.getElementById('sendVisionToggle');
+const testApiBtn = document.getElementById('testApiBtn');
+const testResult = document.getElementById('testResult');
+
+let stream = null;
+let voiceOutputEnabled = true;
+// Leave empty by default so the runtime environment automatically provides the Gemini API key.
+let apiKey = localStorage.getItem('oq_custom_api_key') || '';
+const modelName = 'gemini-3-flash-preview';
+let sendVision = localStorage.getItem('oq_vision') !== 'false';
+
+function setTestResult(msg, kind = 'info') {
+  testResult.textContent = msg;
+  testResult.className = 'test-result ' + kind;
+}
+
+// Navigation & Settings Modal
+document.getElementById('menu').addEventListener('click', () => {
+  document.getElementById('nav').classList.toggle('open');
+});
+
+function openSettings() {
+  apiKeyInput.value = apiKey;
+  sendVisionToggle.checked = sendVision;
+  setTestResult('', 'info');
+  settingsModal.classList.add('open');
+}
+document.getElementById('settingsBtn').addEventListener('click', openSettings);
+document.getElementById('openSettingsNav').addEventListener('click', openSettings);
+document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) settingsModal.classList.remove('open');
+});
+
+document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  apiKey = apiKeyInput.value.trim();
+  sendVision = sendVisionToggle.checked;
+  localStorage.setItem('oq_custom_api_key', apiKey);
+  localStorage.setItem('oq_vision', String(sendVision));
+  settingsModal.classList.remove('open');
+  voiceStatus.textContent = 'Settings saved';
+});
+
+// Gemini API Helper (uses custom key if provided, or runtime default)
+async function callGemini(parts) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent${apiKey ? '?key=' + encodeURIComponent(apiKey) : ''}`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: 'You are OMNI QUANTUM, a concise, helpful multilingual AI assistant. Always detect the user language and reply strictly in that same language.' }]
+      },
+      contents: [{ parts }]
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'No response received.';
+}
+
+testApiBtn.addEventListener('click', async () => {
+  testApiBtn.disabled = true;
+  setTestResult(`Testing ${modelName}...`, 'info');
+  try {
+    const reply = await callGemini([{ text: 'Reply with: OK' }]);
+    setTestResult(`Connected: ${reply}`, 'ok');
+  } catch (err) {
+    setTestResult(`Connection failed: ${err.message}`, 'err');
+  } finally {
+    testApiBtn.disabled = false;
+  }
+});
+
+// Camera toggle inside the central orb
+cameraBtn.addEventListener('click', async () => {
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    cameraFeed.srcObject = null;
+    cameraFeed.classList.remove('active');
+    orbIcon.classList.remove('hidden');
+    cameraBtn.textContent = '📷 Camera: Off';
+    cameraBtn.classList.remove('active');
+    voiceStatus.textContent = 'Camera turned off';
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    voiceStatus.textContent = 'Camera API unavailable in this browser or preview frame';
+    return;
+  }
+  try {
+    voiceStatus.textContent = 'Requesting camera access…';
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    cameraFeed.srcObject = stream;
+    await cameraFeed.play().catch(() => {});
+    cameraFeed.classList.add('active');
+    orbIcon.classList.add('hidden');
+    cameraBtn.textContent = '📷 Camera: On';
+    cameraBtn.classList.add('active');
+    voiceStatus.textContent = 'Camera active inside orb';
+  } catch (err) {
+    voiceStatus.textContent = 'Camera blocked or denied (' + (err.name || 'permission error') + ')';
+  }
+});
+
+// Voice output toggle
+voiceOutBtn.addEventListener('click', () => {
+  unlockSpeech();
+  voiceOutputEnabled = !voiceOutputEnabled;
+  voiceOutBtn.textContent = voiceOutputEnabled ? '🔊 Voice Output: On' : '🔇 Voice Output: Off';
+  voiceOutBtn.classList.toggle('active', voiceOutputEnabled);
+  if (!voiceOutputEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  voiceStatus.textContent = voiceOutputEnabled ? 'Voice output enabled' : 'Voice output muted';
+});
+
+// 5. Multilingual voice helpers (reliable SpeechSynthesis engine)
+let cachedVoices = [];
+let speechUnlocked = false;
+window._currentUtterance = null; // Prevents Chrome GC from dropping speech mid-utterance
+
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const list = window.speechSynthesis.getVoices();
+  if (list && list.length > 0) {
+    cachedVoices = list;
+  }
+}
+
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+// Unlock speechSynthesis on the very first user gesture so async API replies are never blocked
+function unlockSpeech() {
+  if (speechUnlocked || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.resume();
+    const silent = new SpeechSynthesisUtterance('');
+    silent.volume = 0;
+    window.speechSynthesis.speak(silent);
+    speechUnlocked = true;
+  } catch (err) {
+    // Ignore unlock errors on restricted browsers
+  }
+}
+
+// Strip markdown formatting and emojis so the voice reads cleanly
+function cleanTextForSpeech(text) {
+  if (!text) return '';
+  return text
+    .replace(/```[\s\S]*?```/g, ' code block omitted. ')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/[*_~#>]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function activeLang() {
+  return langSelect.value === 'auto' ? (navigator.language || 'en-US') : langSelect.value;
+}
+
+function detectReplyLang(text) {
+  if (/[\u0900-\u097F]/.test(text)) return 'hi-IN';
+  if (/[\u0600-\u06FF]/.test(text)) return 'ar-SA';
+  if (/[\u3040-\u30FF]/.test(text)) return 'ja-JP';
+  if (/[\u4E00-\u9FFF]/.test(text)) return 'zh-CN';
+  if (/[ñáéíóú¿¡]/i.test(text) || /\b(hola|español|gracias|qué|cómo|es|para)\b/i.test(text)) return 'es-ES';
+  if (/[çéèêëàâùûô]/i.test(text) || /\b(bonjour|merci|comment|français|avec)\b/i.test(text)) return 'fr-FR';
+  if (/[äöüß]/i.test(text) || /\b(hallo|danke|wie|deutsch|und)\b/i.test(text)) return 'de-DE';
+  return activeLang();
+}
+
+function pickBestVoice(targetLang) {
+  loadVoices();
+  if (!cachedVoices.length) return null;
+  const lower = (targetLang || 'en-US').toLowerCase();
+  const shortCode = lower.slice(0, 2);
+  return (
+    cachedVoices.find(v => v.lang.toLowerCase() === lower) ||
+    cachedVoices.find(v => v.lang.toLowerCase().startsWith(shortCode)) ||
+    cachedVoices.find(v => v.default) ||
+    cachedVoices[0]
+  );
+}
+
+function speakText(text, lang) {
+  if (!voiceOutputEnabled || !('speechSynthesis' in window)) return;
+  const cleanText = cleanTextForSpeech(text);
+  if (!cleanText) return;
+
+  const targetLang = lang || detectReplyLang(cleanText);
+  try {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
+  } catch (err) {
+    // Ignore cancel/resume errors
+  }
+
+  // Brief timeout works around Chrome's bug where speak() immediately after cancel() is silently dropped
+  setTimeout(() => {
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = targetLang;
+    utter.rate = 1.0;
+    utter.pitch = 1.0;
+    utter.volume = 1.0;
+
+    const matchedVoice = pickBestVoice(targetLang);
+    if (matchedVoice) utter.voice = matchedVoice;
+
+    utter.onstart = () => {
+      orb.classList.add('speaking');
+      bars.classList.add('active');
+      voiceStatus.textContent = 'Speaking…';
+    };
+    utter.onend = () => {
+      orb.classList.remove('speaking');
+      bars.classList.remove('active');
+      voiceStatus.textContent = 'Live AI ready';
+      window._currentUtterance = null;
+    };
+    utter.onerror = (e) => {
+      orb.classList.remove('speaking');
+      bars.classList.remove('active');
+      if (e.error !== 'interrupted' && e.error !== 'canceled') {
+        voiceStatus.textContent = 'Voice output error — try Test Voice';
+      }
+      window._currentUtterance = null;
+    };
+
+    window._currentUtterance = utter;
+    window.speechSynthesis.speak(utter);
+  }, 100);
+}
+
+document.getElementById('testVoiceBtn').addEventListener('click', () => {
+  unlockSpeech();
+  const sampleLang = activeLang();
+  const sampleMsg = sampleLang.startsWith('hi')
+    ? 'नमस्ते, मैं ओमनी क्वांटम हूँ। आपकी आवाज़ आउटपुट सही से काम कर रही है।'
+    : 'Hello, I am OMNI QUANTUM. Voice output is working properly.';
+  voiceOutputEnabled = true;
+  voiceOutBtn.textContent = '🔊 Voice Output: On';
+  voiceOutBtn.classList.add('active');
+  speakText(sampleMsg, sampleLang);
+});
+
+function addMessage(kind, label, text, lang = null) {
+  const el = document.createElement('div');
+  el.className = 'message ' + kind;
+  if (kind === 'ai') {
+    const header = document.createElement('div');
+    header.className = 'message-header';
+    const tag = document.createElement('small');
+    tag.textContent = label;
+    const replayBtn = document.createElement('button');
+    replayBtn.type = 'button';
+    replayBtn.className = 'replay-btn';
+    replayBtn.textContent = '🔊 Listen';
+    replayBtn.addEventListener('click', () => {
+      unlockSpeech();
+      voiceOutputEnabled = true;
+      voiceOutBtn.textContent = '🔊 Voice Output: On';
+      voiceOutBtn.classList.add('active');
+      speakText(text, lang || detectReplyLang(text));
+    });
+    header.append(tag, replayBtn);
+    el.append(header);
+  } else {
+    const tag = document.createElement('small');
+    tag.textContent = label;
+    el.append(tag);
+  }
+  const body = document.createElement('div');
+  body.textContent = text;
+  el.append(body);
+  messages.append(el);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function captureFrameBase64() {
+  if (!stream || !sendVision || cameraFeed.videoWidth === 0) return null;
+  captureCanvas.width = 480;
+  captureCanvas.height = Math.round((cameraFeed.videoHeight / cameraFeed.videoWidth) * 480);
+  captureCanvas.getContext('2d').drawImage(cameraFeed, 0, 0, captureCanvas.width, captureCanvas.height);
+  return captureCanvas.toDataURL('image/jpeg', 0.72).split(',')[1];
+}
+
+// 6. Live Gemini AI Request
+async function askAI(text) {
+  sendBtn.disabled = true;
+  voiceStatus.textContent = 'Thinking…';
+  bars.classList.add('active');
+
+  try {
+    const parts = [{ text }];
+    const img = captureFrameBase64();
+    if (img) {
+      parts.push({ inlineData: { mimeType: 'image/jpeg', data: img } });
+    }
+    const reply = await callGemini(parts);
+    const replyLang = detectReplyLang(reply);
+    addMessage('ai', 'OMNI QUANTUM', reply, replyLang);
+    speakText(reply, replyLang);
+  } catch (err) {
+    addMessage('ai', 'SYSTEM ERROR', err.message || 'Unable to reach Gemini API.');
+    voiceStatus.textContent = 'Connection error — please try again';
+  } finally {
+    sendBtn.disabled = false;
+    if (!orb.classList.contains('speaking')) {
+      bars.classList.remove('active');
+    }
+  }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  unlockSpeech();
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage('user', 'YOU', text);
+  input.value = '';
+  input.focus();
+  await askAI(text);
+});
+
+document.querySelectorAll('.suggestion').forEach(btn => {
+  btn.addEventListener('click', () => {
+    unlockSpeech();
+    input.value = btn.dataset.prompt;
+    form.requestSubmit();
+  });
+});
+
+// 7. Web Speech API Microphone Input (auto-submits)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    mic.classList.add('listening');
+    orb.classList.add('listening');
+    bars.classList.add('active');
+    voiceStatus.textContent = `Listening (${recognition.lang})… speak now`;
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    input.value = transcript;
+    voiceStatus.textContent = 'Voice captured · sending…';
+    form.requestSubmit();
+  };
+  recognition.onerror = (e) => {
+    voiceStatus.textContent = 'Voice error: ' + e.error;
+  };
+  recognition.onend = () => {
+    mic.classList.remove('listening');
+    orb.classList.remove('listening');
+    bars.classList.remove('active');
+  };
+  mic.addEventListener('click', () => {
+    unlockSpeech();
+    recognition.lang = activeLang();
+    try { recognition.start(); } catch { recognition.stop(); }
+  });
+} else {
+  mic.addEventListener('click', () => {
+    voiceStatus.textContent = 'Voice recognition is not supported in this browser. Try Chrome over HTTPS.';
+  });
+}
+</script>
+</body>
+</html>
